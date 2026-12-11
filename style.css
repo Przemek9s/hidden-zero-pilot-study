@@ -23,3 +23,20 @@ input[type="radio"] { transform: scale(1.3); margin-right: 8px; }
 /* No hover highlight: after a tap/click the pointer stays where the chosen option was,
    so the same position would be highlighted on the next trial (possible position bias). */
 .jspsych-btn:hover { background-color: #fff; border-color: #ccc; }
+
+/* ---- wygląd (11.12.2026): karty, etykieta części, łagodne wejście ekranu, informacja zwrotna ---- */
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #f6f7f9; }
+.jspsych-display-element, .jspsych-display-element input[type="text"] { font-family: inherit; }
+.jspsych-content { background: #fff; border-radius: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.06); margin: 12px auto; width: calc(100% - 24px); max-width: 640px; padding: 20px 18px; animation: hz-in .25s ease-out; }
+@keyframes hz-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .jspsych-content { animation: none; } }
+.section-label { font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: #6b7280; margin: 0 0 10px 0; text-align: left; }
+.jspsych-btn { font-family: inherit; border: 2px solid #d1d5db; border-radius: 14px; background: #fff; color: #111; min-height: 64px; padding: 14px 16px; font-size: 1.1em; line-height: 1.35; box-shadow: 0 1px 2px rgba(0,0,0,.05); transition: transform .08s, border-color .08s; }
+.jspsych-btn:active { transform: scale(.98); border-color: #2563eb; }
+.jspsych-btn:hover { background-color: #fff; border-color: #d1d5db; }
+#jspsych-survey-html-form-next { background: #111827; color: #fff; border-color: #111827; }
+.jspsych-display-element input[type="text"], .jspsych-display-element input[type="number"], .jspsych-display-element textarea { border: 2px solid #d1d5db; border-radius: 10px; }
+.feedback { margin-top: 16px; padding: 14px 16px; background: #f1f5ff; border-radius: 12px; }
+#jspsych-progressbar-container { background: #f6f7f9; border-bottom: none; padding: 8px 16px 0; }
+#jspsych-progressbar-outer { background: #e5e7eb; border: none; border-radius: 99px; height: 6px; max-width: 640px; margin: 0 auto; }
+#jspsych-progressbar-inner { background: #2563eb; border-radius: 99px; }

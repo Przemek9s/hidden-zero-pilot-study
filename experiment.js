@@ -15,6 +15,9 @@ const DATAPIPE_ID = "7omB3UuUq0n6";
 
 const jsPsych = initJsPsych({
   display_element: "jspsych-target",
+  show_progress_bar: true,          // progress bar (11.12.2026, author's decision) – moves after every screen
+  auto_update_progress_bar: true,
+  message_progress_bar: "",
   on_finish: function () {
     if (window.STUDY_ABORTED) return; // no consent or under 18: nothing is saved or shown
     if (window.PREVIEW_MODE) {
@@ -51,7 +54,7 @@ const REQUIRED_TEXTS = ["zgoda", "przycisk_zgoda", "przycisk_brak_zgody", "konie
   "kontrola_uwagi_a", "kontrola_uwagi_b", "kontrola_uwagi_c", "kontrola_uwagi_d", "pole_wiek", "koniec_ponizej_18",
   "instrukcja_wybory", "przycisk_rozpocznij", "pytanie_wybor", "instrukcja_zadania", "pytanie_znajomosc_zadan",
   "odpowiedz_tak", "odpowiedz_nie", "pytanie_plec", "plec_kobieta", "plec_mezczyzna", "plec_inna", "plec_brak",
-  "pytanie_uwagi", "koniec_juz_udzial", "zapis_nieudany", "przycisk_ponow", "komunikat_wpisz", "komunikat_wybierz", "komunikat_liczba", "przycisk_dalej", "przycisk_zakoncz", "zapisywanie", "podziekowanie"];
+  "pytanie_uwagi", "sekcja_wybory", "sekcja_zagadki", "sekcja_liczby", "sekcja_koniec", "wynik", "koniec_juz_udzial", "zapis_nieudany", "przycisk_ponow", "komunikat_wpisz", "komunikat_wybierz", "komunikat_liczba", "przycisk_dalej", "przycisk_zakoncz", "zapisywanie", "podziekowanie"];
 
 function parseTexts(md) {
   const out = {};
@@ -81,6 +84,10 @@ function paragraphs(key) {
     p = p.trim().replace(/\s*\n\s*/g, " ");
     return p.startsWith("# ") ? "<h2>" + inlineHtml(p.slice(2)) + "</h2>" : "<p>" + inlineHtml(p) + "</p>";
   }).join("");
+}
+// small label above the screen: which part of the study ("Część 1 z 3 · Wybory")
+function sec(key) {
+  return `<div class="section-label">${t(key)}</div>`;
 }
 // ---------- saving helpers (DataPipe) ----------
 const SAVING = DATAPIPE_ID !== null && !TEST_MODE && !window.PREVIEW_MODE;
@@ -213,7 +220,7 @@ timeline.push({
 // ---------- discounting task: 15 Magen pairs ----------
 timeline.push({
   type: jsPsychHtmlButtonResponse,
-  stimulus: `<div class="text">${paragraphs("instrukcja_wybory")}</div>`,
+  stimulus: `${sec("sekcja_wybory")}<div class="text">${paragraphs("instrukcja_wybory")}</div>`,
   choices: [t("przycisk_rozpocznij")],
   data: { task: "discounting_instructions" },
 });
@@ -221,7 +228,7 @@ timeline.push({
 MAGEN_PAIRS.forEach(function (pair) {
   timeline.push({
     type: jsPsychHtmlButtonResponse,
-    stimulus: `<p class="question">${t("pytanie_wybor")}</p>`,
+    stimulus: `${sec("sekcja_wybory")}<p class="question">${t("pytanie_wybor")}</p>`,
     choices: [optionText(pair, "ss", condition), optionText(pair, "ll", condition)],
     button_layout: "grid",
     grid_columns: 1,
@@ -235,7 +242,7 @@ MAGEN_PAIRS.forEach(function (pair) {
 // ---------- CRT-V (random order, open answers) ----------
 timeline.push({
   type: jsPsychHtmlButtonResponse,
-  stimulus: `<div class="text">${paragraphs("instrukcja_zadania")}</div>`,
+  stimulus: `${sec("sekcja_zagadki")}<div class="text">${paragraphs("instrukcja_zadania")}</div>`,
   choices: [t("przycisk_dalej")],
   data: { task: "crtv_instructions" },
 });
@@ -243,7 +250,7 @@ timeline.push({
 jsPsych.randomization.shuffle(CRTV_ITEMS).forEach(function (it) {
   timeline.push({
     type: jsPsychSurveyHtmlForm,
-    html: `<div class="text"><p>${it.text}</p>
+    html: `${sec("sekcja_zagadki")}<div class="text"><p>${it.text}</p>
            <input type="text" name="answer" class="wide" autocomplete="off" required></div>`,
     button_label: t("przycisk_dalej"),
     autofocus: "",
@@ -258,7 +265,7 @@ jsPsych.randomization.shuffle(CRTV_ITEMS).forEach(function (it) {
 BNT_ITEMS.forEach(function (it) {
   timeline.push({
     type: jsPsychSurveyHtmlForm,
-    html: `<div class="text"><p>${it.text}</p>
+    html: `${sec("sekcja_liczby")}<div class="text"><p>${it.text}</p>
            <p><input type="text" name="answer" inputmode="decimal" autocomplete="off" required> ${it.unit}</p></div>`,
     button_label: t("przycisk_dalej"),
     data: { task: "bnt", item: it.code },
@@ -272,7 +279,7 @@ BNT_ITEMS.forEach(function (it) {
 timeline.push({
   type: jsPsychSurveyHtmlForm,
   html:
-    `<div class="text">${paragraphs("pytanie_znajomosc_zadan")}` +
+    `${sec("sekcja_koniec")}<div class="text">${paragraphs("pytanie_znajomosc_zadan")}` +
     CRTV_ITEMS.map(
       (it) => `<div class="fam"><p>${it.text}</p>
         <label class="opt-inline"><input type="radio" name="${it.code}" value="tak" required> ${t("odpowiedz_tak")}</label>
@@ -286,7 +293,7 @@ timeline.push({
 // ---------- demographics and feedback ----------
 timeline.push({
   type: jsPsychSurveyHtmlForm,
-  html: `<div class="text">
+  html: `${sec("sekcja_koniec")}<div class="text">
       ${paragraphs("pytanie_plec")}
       <label class="opt"><input type="radio" name="gender" value="kobieta" required> ${t("plec_kobieta")}</label>
       <label class="opt"><input type="radio" name="gender" value="mezczyzna"> ${t("plec_mezczyzna")}</label>
@@ -341,7 +348,12 @@ if (SAVING) {
 
 timeline.push({
   type: jsPsychHtmlButtonResponse,
-  stimulus: `<div class="text">${paragraphs("podziekowanie")}</div>`,
+  // personal feedback after saving (does not affect the data): number of later-larger (LL) choices; no CRT-V/BNT answers
+  // are shown, so solutions do not spread among students who have not taken part yet
+  stimulus: function () {
+    const ll = jsPsych.data.get().filter({ task: "discounting", choice: "LL" }).count();
+    return `<div class="text">${paragraphs("podziekowanie")}<div class="feedback">${paragraphs("wynik").replace(/\{LL\}/g, String(ll))}</div></div>`;
+  },
   choices: [t("przycisk_zakoncz")],
   data: { task: "end" },
 });

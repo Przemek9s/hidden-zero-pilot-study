@@ -2,7 +2,7 @@
 
 Jak edytować: zmieniaj tylko tekst pod nagłówkami zaczynającymi się od „## ”. Nazw nagłówków (np. „## zgoda”) nie zmieniaj ani nie usuwaj – po nich strona rozpoznaje, gdzie wstawić tekst. Wszystko nad pierwszym nagłówkiem „## ” (także ta instrukcja) nie wyświetla się uczestnikom.
 
-Formatowanie: pusta linia = nowy akapit; **tekst** = pogrubienie; linia zaczynająca się od „# ” = tytuł strony. Przyciski i odpowiedzi do wyboru: tylko jedna linijka tekstu.
+Formatowanie: pusta linia = nowy akapit; **tekst** = pogrubienie; linia zaczynająca się od „# ” = tytuł strony. Przyciski i odpowiedzi do wyboru: tylko jedna linijka tekstu. W sekcji „wynik” {LL} zastępuje się liczbą wyborów „większa kwota później” uczestnika – nie usuwaj tego znacznika.
 
 Czego tu nie ma (zostaje w kodzie, bo to materiał badawczy z decyzji z 8.12.2026): kwoty i terminy 15 par wyboru (w tym słowa „zł dziś”, „za … dni”), treść zadań CRT-V i BNT.
 
@@ -95,6 +95,23 @@ wolę nie podawać
 
 ## pytanie_uwagi
 **Komentarz do badania (nieobowiązkowe):**
+
+## sekcja_wybory
+Część 1 z 3 · Wybory
+
+## sekcja_zagadki
+Część 2 z 3 · Zagadki
+
+## sekcja_liczby
+Część 3 z 3 · Zadania liczbowe
+
+## sekcja_koniec
+Ostatnie pytania
+
+## wynik
+**Twoje wybory:** w {LL} z 15 par wybrałeś(-aś) większą kwotę później.
+
+To, jak bardzo wolimy mniejszą kwotę teraz od większej później, psychologowie nazywają dyskontowaniem. Nie ma tu lepszych ani gorszych wyników – zależy to m.in. od sytuacji finansowej, zaufania do przyszłości i od tego, jak przedstawiono wybór.
 
 ## koniec_juz_udzial
 Na tym urządzeniu badanie zostało już wypełnione. Dziękujemy za udział – każda osoba może wziąć w nim udział tylko raz.
