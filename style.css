@@ -64,3 +64,7 @@ body.interlude .jspsych-btn { background: #fff; border-color: #fff; color: #1e3a
 html { background: #f6f7f9; }
 body { min-height: 100vh; }
 #jspsych-progressbar-container { box-sizing: border-box; } #jspsych-progressbar-outer { max-width: 640px; margin: 0 auto; }
+/* ---- 11.12.2026 (3): pasek przy otwartej klawiaturze (iPhone) – fixed + przesunięcie w experiment.js ---- */
+#jspsych-progressbar-container { position: fixed; top: 0; left: 0; right: 0; width: auto; will-change: transform; }
+/* when the browser scrolls a focused field into view, leave room for the bar above it */
+html { scroll-padding-top: 72px; }

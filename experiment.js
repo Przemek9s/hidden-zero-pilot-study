@@ -20,7 +20,7 @@ const jsPsych = initJsPsych({
   // label of the whole-study bar; text from teksty.md ("pasek_calosc"), shown once the texts are loaded
   message_progress_bar: function (p) { return T.pasek_calosc ? t("pasek_calosc") : ""; },
   // every screen starts at the top (otherwise a long previous screen leaves the page scrolled down)
-  on_trial_start: function () { window.scrollTo(0, 0); },
+  on_trial_start: function () { window.scrollTo(0, 0); setTimeout(window.hzPlaceBar, 0); },
   on_finish: function () {
     if (window.STUDY_ABORTED) return; // no consent or under 18: nothing is saved or shown
     if (window.PREVIEW_MODE) {
@@ -37,6 +37,29 @@ const jsPsych = initJsPsych({
     }
   },
 });
+
+// Keep the whole-study progress bar on screen when the phone keyboard is open.
+// iPhone Safari does not shrink the page for the keyboard; it pans a "visual viewport" over it, which hides
+// fixed/sticky elements at the top. So the bar is position:fixed and is moved down by the pan (visualViewport.offsetTop).
+// The page gets top padding equal to the bar height so the bar never covers the content.
+(function keepProgressBarVisible() {
+  function place() {
+    const bar = document.getElementById("jspsych-progressbar-container");
+    if (!bar) return;
+    document.body.style.paddingTop = bar.offsetHeight + "px";
+    const vv = window.visualViewport;
+    const dy = vv ? Math.max(0, vv.offsetTop) : 0;
+    bar.style.transform = dy > 0 ? "translateY(" + dy + "px)" : "";
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", place);
+    window.visualViewport.addEventListener("scroll", place);
+  }
+  window.addEventListener("scroll", place, { passive: true });
+  window.addEventListener("resize", place);
+  document.addEventListener("focusin", function () { setTimeout(place, 50); setTimeout(place, 400); });
+  window.hzPlaceBar = place;
+})();
 
 const participantId = jsPsych.randomization.randomID(10); // anonymous, not linked to any person
 let condition = null; // set in start(): balanced by DataPipe when configured, otherwise random
