@@ -96,6 +96,15 @@ wolę nie podawać
 ## pytanie_uwagi
 **Czy któreś pytanie było niejasne? Jeśli tak, napisz które i dlaczego (nieobowiązkowe):**
 
+## komunikat_wpisz
+Wpisz odpowiedź.
+
+## komunikat_wybierz
+Wybierz jedną z odpowiedzi.
+
+## komunikat_liczba
+Wpisz liczbę z zakresu od 1 do 120.
+
 ## przycisk_dalej
 Dalej
 

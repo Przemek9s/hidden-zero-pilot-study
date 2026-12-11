@@ -51,7 +51,7 @@ const REQUIRED_TEXTS = ["zgoda", "przycisk_zgoda", "przycisk_brak_zgody", "konie
   "kontrola_uwagi_a", "kontrola_uwagi_b", "kontrola_uwagi_c", "kontrola_uwagi_d", "pole_wiek", "koniec_ponizej_18",
   "instrukcja_wybory", "przycisk_rozpocznij", "pytanie_wybor", "instrukcja_zadania", "pytanie_znajomosc_zadan",
   "odpowiedz_tak", "odpowiedz_nie", "pytanie_plec", "plec_kobieta", "plec_mezczyzna", "plec_inna", "plec_brak",
-  "pytanie_uwagi", "przycisk_dalej", "przycisk_zakoncz", "zapisywanie", "podziekowanie"];
+  "pytanie_uwagi", "komunikat_wpisz", "komunikat_wybierz", "komunikat_liczba", "przycisk_dalej", "przycisk_zakoncz", "zapisywanie", "podziekowanie"];
 
 function parseTexts(md) {
   const out = {};
@@ -82,6 +82,27 @@ function paragraphs(key) {
     return p.startsWith("# ") ? "<h2>" + inlineHtml(p.slice(2)) + "</h2>" : "<p>" + inlineHtml(p) + "</p>";
   }).join("");
 }
+// Polish messages for empty / invalid form fields (instead of the browser's default, e.g. English "Fill out this field")
+document.addEventListener("invalid", function (e) {
+  const el = e.target;
+  if (!el.validity || !T.komunikat_wpisz) return;
+  el.setCustomValidity("");
+  if (el.validity.valid) return;
+  if (el.type === "radio") el.setCustomValidity(T.komunikat_wybierz.replace(/\s+/g, " "));
+  else if (el.type === "number" && !el.validity.valueMissing) el.setCustomValidity(T.komunikat_liczba.replace(/\s+/g, " "));
+  else el.setCustomValidity(T.komunikat_wpisz.replace(/\s+/g, " "));
+}, true);
+["input", "change"].forEach(function (ev) {
+  document.addEventListener(ev, function (e) {
+    const el = e.target;
+    if (el.setCustomValidity) {
+      el.setCustomValidity("");
+      // a radio group shares one validity state: clear it on every radio of the group
+      if (el.type === "radio" && el.form) el.form.querySelectorAll('input[name="' + el.name + '"]').forEach((r) => r.setCustomValidity(""));
+    }
+  }, true);
+});
+
 async function loadTexts() {
   const r = await fetch("teksty.md", { cache: "no-store" });
   if (!r.ok) throw new Error("teksty.md: HTTP " + r.status);
