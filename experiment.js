@@ -51,7 +51,7 @@ const REQUIRED_TEXTS = ["zgoda", "przycisk_zgoda", "przycisk_brak_zgody", "konie
   "kontrola_uwagi_a", "kontrola_uwagi_b", "kontrola_uwagi_c", "kontrola_uwagi_d", "pole_wiek", "koniec_ponizej_18",
   "instrukcja_wybory", "przycisk_rozpocznij", "pytanie_wybor", "instrukcja_zadania", "pytanie_znajomosc_zadan",
   "odpowiedz_tak", "odpowiedz_nie", "pytanie_plec", "plec_kobieta", "plec_mezczyzna", "plec_inna", "plec_brak",
-  "pytanie_uwagi", "komunikat_wpisz", "komunikat_wybierz", "komunikat_liczba", "przycisk_dalej", "przycisk_zakoncz", "zapisywanie", "podziekowanie"];
+  "pytanie_uwagi", "koniec_juz_udzial", "zapis_nieudany", "przycisk_ponow", "komunikat_wpisz", "komunikat_wybierz", "komunikat_liczba", "przycisk_dalej", "przycisk_zakoncz", "zapisywanie", "podziekowanie"];
 
 function parseTexts(md) {
   const out = {};
@@ -82,6 +82,23 @@ function paragraphs(key) {
     return p.startsWith("# ") ? "<h2>" + inlineHtml(p.slice(2)) + "</h2>" : "<p>" + inlineHtml(p) + "</p>";
   }).join("");
 }
+// ---------- saving helpers (DataPipe) ----------
+const SAVING = DATAPIPE_ID !== null && !TEST_MODE && !window.PREVIEW_MODE;
+const FILE_PREFIX = IS_TESTER ? "TEST_" : "";
+const DONE_KEY = "hidden_zero_pilot_2026_done"; // set in this browser after a successful save (one participation per device)
+function storageGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+function storageSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* private mode etc. – ignore */ } }
+// DataPipe answers {"message":"Success"}; a network error comes back as an Error object – treat anything else as failure
+async function pipeSave(filename, csv) {
+  try {
+    const r = await jsPsychPipe.saveData(DATAPIPE_ID, filename, csv);
+    return !!(r && r.message === "Success");
+  } catch (e) {
+    return false;
+  }
+}
+const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+
 // Polish messages for empty / invalid form fields (instead of the browser's default, e.g. English "Fill out this field")
 document.addEventListener("invalid", function (e) {
   const el = e.target;
@@ -180,6 +197,15 @@ timeline.push({
       jsPsych.abortExperiment(
         `<div class='text'><p>${t("koniec_ponizej_18")}</p></div>`
       );
+      return;
+    }
+    // Start marker (adults after consent): ID, condition and time only – no answers. Lets us count
+    // people who started but did not finish, per condition (drop-out; cf. S1 2020). Fire and forget.
+    if (SAVING) {
+      const fields = { trial_type: "start_marker", participant_id: participantId, condition: condition,
+        is_test: IS_TESTER, is_mobile: /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent), started_at: new Date().toISOString() };
+      const csv = Object.keys(fields).join(",") + "\n" + Object.values(fields).map(String).join(",") + "\n";
+      pipeSave(`${FILE_PREFIX}START_${participantId}.csv`, csv);
     }
   },
 });
@@ -278,15 +304,38 @@ timeline.push({
   },
 });
 
-// ---------- save data (DataPipe -> Zenodo) ----------
-if (DATAPIPE_ID !== null && !TEST_MODE && !window.PREVIEW_MODE) {
+// ---------- save data (DataPipe -> Zenodo), with retries ----------
+// Up to 3 attempts; if all fail, the participant sees a message with a "try again" button (loop),
+// so nobody is told "saved" when the data did not arrive.
+let saveOk = false;
+if (SAVING) {
   timeline.push({
-    type: jsPsychPipe,
-    action: "save",
-    experiment_id: DATAPIPE_ID,
-    filename: `${IS_TESTER ? "TEST_" : ""}${participantId}.csv`,
-    data_string: () => jsPsych.data.get().csv(),
-    wait_message: `<p>${t("zapisywanie")}</p>`,
+    timeline: [
+      {
+        type: jsPsychCallFunction,
+        async: true,
+        func: async function (done) {
+          jsPsych.getDisplayElement().innerHTML = `<div class="text"><p>${t("zapisywanie")}</p></div>`;
+          const csv = jsPsych.data.get().csv();
+          for (let attempt = 1; attempt <= 3 && !saveOk; attempt++) {
+            saveOk = await pipeSave(`${FILE_PREFIX}${participantId}.csv`, csv);
+            if (!saveOk && attempt < 3) await wait(2000 * attempt);
+          }
+          if (saveOk && !IS_TESTER) storageSet(DONE_KEY, new Date().toISOString());
+          done({ task: "save", save_ok: saveOk });
+        },
+      },
+      {
+        timeline: [{
+          type: jsPsychHtmlButtonResponse,
+          stimulus: () => `<div class="text"><p>${t("zapis_nieudany")}</p></div>`,
+          choices: () => [t("przycisk_ponow")],
+          data: { task: "save_failed" },
+        }],
+        conditional_function: () => !saveOk,
+      },
+    ],
+    loop_function: () => !saveOk,
   });
 }
 
@@ -307,6 +356,10 @@ async function start() {
     document.getElementById("jspsych-target").innerHTML =
       "<div class='text'><p>Nie udało się wczytać badania. Spróbuj ponownie za kilka minut.</p><p style='color:#888;font-size:12px'>" +
       String(e.message).replace(/</g, "&lt;") + "</p></div>";
+    return;
+  }
+  if (SAVING && !IS_TESTER && storageGet(DONE_KEY)) {
+    document.getElementById("jspsych-target").innerHTML = `<div class='text'><p>${t("koniec_juz_udzial")}</p></div>`;
     return;
   }
   let source = "random";

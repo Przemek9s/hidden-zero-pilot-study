@@ -17,7 +17,7 @@ Zapraszamy do udziału w badaniu naukowym prowadzonym w Centrum Psychologii Ekon
 
 **Na czym polega udział.** Wybierzesz jedną z dwóch opcji pieniężnych w 15 parach, rozwiążesz kilka krótkich zagadek słownych i zadań liczbowych oraz odpowiesz na kilka pytań o siebie (wiek, płeć). Badanie trwa około 10 minut i odbywa się w całości online. Wybory są hipotetyczne – nie otrzymasz pieniędzy ani innego wynagrodzenia.
 
-**Dobrowolność.** Udział jest dobrowolny. Możesz w każdej chwili zrezygnować bez podawania powodu i bez żadnych konsekwencji – wystarczy zamknąć stronę; Twoje odpowiedzi nie zostaną wtedy zapisane. Udział lub jego brak nie ma żadnego wpływu na zaliczenia ani oceny.
+**Dobrowolność.** Udział jest dobrowolny. Możesz w każdej chwili zrezygnować bez podawania powodu i bez żadnych konsekwencji – wystarczy zamknąć stronę; Twoje odpowiedzi nie zostaną wtedy zapisane (zapiszemy jedynie informację, że badanie zostało rozpoczęte, bez żadnych Twoich odpowiedzi). Udział lub jego brak nie ma żadnego wpływu na zaliczenia ani oceny.
 
 **Anonimowość i dane.** Badanie jest anonimowe. Nie zbieramy imienia, nazwiska, adresu e-mail ani numeru albumu, a w danych badania nie zapisujemy adresu IP. Zapisujemy wyłącznie Twoje odpowiedzi, czas odpowiedzi oraz typ urządzenia (telefon lub komputer). Dostęp do danych ma tylko osoba prowadząca badanie. Zanonimizowane wyniki zostaną wykorzystane wyłącznie do celów naukowych: mogą zostać opublikowane w czasopismach naukowych i udostępnione w otwartym repozytorium danych (Repozytorium Otwartych Danych RepOD). Nie będziemy prosić Cię o udział w kolejnym etapie badania.
 
@@ -95,6 +95,15 @@ wolę nie podawać
 
 ## pytanie_uwagi
 **Komentarz do badania (nieobowiązkowe):**
+
+## koniec_juz_udzial
+Na tym urządzeniu badanie zostało już wypełnione. Dziękujemy za udział – każda osoba może wziąć w nim udział tylko raz.
+
+## zapis_nieudany
+Nie udało się zapisać odpowiedzi – prawdopodobnie przerwało się połączenie z internetem. Sprawdź połączenie i kliknij „Spróbuj ponownie”. Nie zamykaj tej strony, bo odpowiedzi zostaną utracone.
+
+## przycisk_ponow
+Spróbuj ponownie
 
 ## komunikat_wpisz
 Wpisz odpowiedź.
