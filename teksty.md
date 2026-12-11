@@ -108,6 +108,38 @@ Część 3 z 3 · Zadania liczbowe
 ## sekcja_koniec
 Ostatnie pytania
 
+## pasek_calosc
+Całe badanie
+
+## przerwa_wybory
+# Część 1 z 3
+
+**Wybory**
+
+Za chwilę zobaczysz kilka par kwot pieniędzy.
+
+## przerwa_zagadki
+# Część 2 z 3
+
+**Zagadki**
+
+Świetnie, pierwsza część za Tobą. Teraz kilka krótkich zagadek.
+
+## przerwa_liczby
+# Część 3 z 3
+
+**Zadania liczbowe**
+
+Zostały cztery krótkie zadania z liczbami.
+
+## przerwa_koniec
+# Prawie koniec
+
+Jeszcze tylko kilka krótkich pytań o Ciebie.
+
+## przycisk_przerwa
+Dalej
+
 ## wynik
 **Twoje wybory:** w {LL} z 15 par wybrałeś(-aś) większą kwotę później.
 

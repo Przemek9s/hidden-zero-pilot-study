@@ -17,7 +17,10 @@ const jsPsych = initJsPsych({
   display_element: "jspsych-target",
   show_progress_bar: true,          // progress bar (11.12.2026, author's decision) – moves after every screen
   auto_update_progress_bar: true,
-  message_progress_bar: "",
+  // label of the whole-study bar; text from teksty.md ("pasek_calosc"), shown once the texts are loaded
+  message_progress_bar: function (p) { return T.pasek_calosc ? t("pasek_calosc") : ""; },
+  // every screen starts at the top (otherwise a long previous screen leaves the page scrolled down)
+  on_trial_start: function () { window.scrollTo(0, 0); },
   on_finish: function () {
     if (window.STUDY_ABORTED) return; // no consent or under 18: nothing is saved or shown
     if (window.PREVIEW_MODE) {
@@ -54,7 +57,7 @@ const REQUIRED_TEXTS = ["zgoda", "przycisk_zgoda", "przycisk_brak_zgody", "konie
   "kontrola_uwagi_a", "kontrola_uwagi_b", "kontrola_uwagi_c", "kontrola_uwagi_d", "pole_wiek", "koniec_ponizej_18",
   "instrukcja_wybory", "przycisk_rozpocznij", "pytanie_wybor", "instrukcja_zadania", "pytanie_znajomosc_zadan",
   "odpowiedz_tak", "odpowiedz_nie", "pytanie_plec", "plec_kobieta", "plec_mezczyzna", "plec_inna", "plec_brak",
-  "pytanie_uwagi", "sekcja_wybory", "sekcja_zagadki", "sekcja_liczby", "sekcja_koniec", "wynik", "koniec_juz_udzial", "zapis_nieudany", "przycisk_ponow", "komunikat_wpisz", "komunikat_wybierz", "komunikat_liczba", "przycisk_dalej", "przycisk_zakoncz", "zapisywanie", "podziekowanie"];
+  "pytanie_uwagi", "sekcja_wybory", "sekcja_zagadki", "sekcja_liczby", "sekcja_koniec", "wynik", "pasek_calosc", "przerwa_wybory", "przerwa_zagadki", "przerwa_liczby", "przerwa_koniec", "przycisk_przerwa", "koniec_juz_udzial", "zapis_nieudany", "przycisk_ponow", "komunikat_wpisz", "komunikat_wybierz", "komunikat_liczba", "przycisk_dalej", "przycisk_zakoncz", "zapisywanie", "podziekowanie"];
 
 function parseTexts(md) {
   const out = {};
@@ -86,8 +89,22 @@ function paragraphs(key) {
   }).join("");
 }
 // small label above the screen: which part of the study ("Część 1 z 3 · Wybory")
-function sec(key) {
-  return `<div class="section-label">${t(key)}</div>`;
+// with i and n: also "3 / 15" and a small bar showing progress within this part
+function sec(key, i, n) {
+  if (!n) return `<div class="section-label">${t(key)}</div>`;
+  return `<div class="section-head"><div class="section-label">${t(key)}<span class="section-count">${i} / ${n}</span></div>` +
+    `<div class="section-bar"><div style="width:${Math.round((100 * i) / n)}%"></div></div></div>`;
+}
+// coloured screen between parts of the study ("Za chwilę część 2 z 3…"); recorded as task "interlude"
+function interlude(key) {
+  return {
+    type: jsPsychHtmlButtonResponse,
+    stimulus: `<div class="text interlude-text">${paragraphs(key)}</div>`,
+    choices: [t("przycisk_przerwa")],
+    data: { task: "interlude", part: key },
+    on_load: function () { document.body.classList.add("interlude"); },
+    on_finish: function () { document.body.classList.remove("interlude"); },
+  };
 }
 // ---------- saving helpers (DataPipe) ----------
 const SAVING = DATAPIPE_ID !== null && !TEST_MODE && !window.PREVIEW_MODE;
@@ -218,6 +235,7 @@ timeline.push({
 });
 
 // ---------- discounting task: 15 Magen pairs ----------
+timeline.push(interlude("przerwa_wybory"));
 timeline.push({
   type: jsPsychHtmlButtonResponse,
   stimulus: `${sec("sekcja_wybory")}<div class="text">${paragraphs("instrukcja_wybory")}</div>`,
@@ -225,10 +243,10 @@ timeline.push({
   data: { task: "discounting_instructions" },
 });
 
-MAGEN_PAIRS.forEach(function (pair) {
+MAGEN_PAIRS.forEach(function (pair, idx) {
   timeline.push({
     type: jsPsychHtmlButtonResponse,
-    stimulus: `${sec("sekcja_wybory")}<p class="question">${t("pytanie_wybor")}</p>`,
+    stimulus: `${sec("sekcja_wybory", idx + 1, MAGEN_PAIRS.length)}<p class="question">${t("pytanie_wybor")}</p>`,
     choices: [optionText(pair, "ss", condition), optionText(pair, "ll", condition)],
     button_layout: "grid",
     grid_columns: 1,
@@ -240,6 +258,7 @@ MAGEN_PAIRS.forEach(function (pair) {
 });
 
 // ---------- CRT-V (random order, open answers) ----------
+timeline.push(interlude("przerwa_zagadki"));
 timeline.push({
   type: jsPsychHtmlButtonResponse,
   stimulus: `${sec("sekcja_zagadki")}<div class="text">${paragraphs("instrukcja_zadania")}</div>`,
@@ -247,10 +266,10 @@ timeline.push({
   data: { task: "crtv_instructions" },
 });
 
-jsPsych.randomization.shuffle(CRTV_ITEMS).forEach(function (it) {
+jsPsych.randomization.shuffle(CRTV_ITEMS).forEach(function (it, idx) {
   timeline.push({
     type: jsPsychSurveyHtmlForm,
-    html: `${sec("sekcja_zagadki")}<div class="text"><p>${it.text}</p>
+    html: `${sec("sekcja_zagadki", idx + 1, CRTV_ITEMS.length)}<div class="text"><p>${it.text}</p>
            <input type="text" name="answer" class="wide" autocomplete="off" required></div>`,
     button_label: t("przycisk_dalej"),
     autofocus: "",
@@ -262,10 +281,11 @@ jsPsych.randomization.shuffle(CRTV_ITEMS).forEach(function (it) {
 });
 
 // ---------- BNT (fixed order, numeric answers) ----------
-BNT_ITEMS.forEach(function (it) {
+timeline.push(interlude("przerwa_liczby"));
+BNT_ITEMS.forEach(function (it, idx) {
   timeline.push({
     type: jsPsychSurveyHtmlForm,
-    html: `${sec("sekcja_liczby")}<div class="text"><p>${it.text}</p>
+    html: `${sec("sekcja_liczby", idx + 1, BNT_ITEMS.length)}<div class="text"><p>${it.text}</p>
            <p><input type="text" name="answer" inputmode="decimal" autocomplete="off" required> ${it.unit}</p></div>`,
     button_label: t("przycisk_dalej"),
     data: { task: "bnt", item: it.code },
@@ -276,6 +296,7 @@ BNT_ITEMS.forEach(function (it) {
 });
 
 // ---------- CRT-V familiarity (end, Yes/No per item; Sirota et al., 2021, Appendix S1) ----------
+timeline.push(interlude("przerwa_koniec"));
 timeline.push({
   type: jsPsychSurveyHtmlForm,
   html:
