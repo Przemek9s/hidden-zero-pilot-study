@@ -94,7 +94,7 @@ inna
 wolę nie podawać
 
 ## pytanie_uwagi
-**Czy któreś pytanie było niejasne? Jeśli tak, napisz które i dlaczego (nieobowiązkowe):**
+**Komentarze do badania (nieobowiązkowe):**
 
 ## komunikat_wpisz
 Wpisz odpowiedź.
