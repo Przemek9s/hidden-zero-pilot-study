@@ -316,7 +316,7 @@ BNT_ITEMS.forEach(function (it, idx) {
   timeline.push({
     type: jsPsychSurveyHtmlForm,
     html: `${sec("sekcja_liczby", idx + 1, BNT_ITEMS.length)}<div class="text"><p>${it.text}</p>
-           <p><input type="text" name="answer" inputmode="decimal" autocomplete="off" required> ${it.unit}</p></div>`,
+           <p class="num-row"><input type="text" name="answer" class="num" inputmode="decimal" autocomplete="off" required> <span>${it.unit}</span></p></div>`,
     button_label: t("przycisk_dalej"),
     data: { task: "bnt", item: it.code },
     on_finish: function (data) {

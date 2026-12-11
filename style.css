@@ -70,3 +70,7 @@ body { min-height: 100vh; }
 html { scroll-padding-top: 72px; }
 /* no rubber-band overscroll (iOS 16+): the page does not stretch when pulled too far */
 html, body { overscroll-behavior: none; }
+/* BNT: short number field with its unit on the same line (11.12.2026) */
+.num-row { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; }
+.jspsych-display-element input.num { width: 5.5em; flex: 0 0 auto; text-align: center; }
+.num-row span { white-space: nowrap; }
