@@ -48,7 +48,13 @@ const jsPsych = initJsPsych({
     if (!bar) return;
     document.body.style.paddingTop = bar.offsetHeight + "px";
     const vv = window.visualViewport;
-    const dy = vv ? Math.max(0, vv.offsetTop) : 0;
+    // Move the bar only while a text field is focused (= keyboard open), and never further than the keyboard
+    // pan (layout height minus visible height). Otherwise an overscroll ("pulling the page too far") or a stale
+    // offset left the bar in the middle of the screen (seen on iPhone, 11.12.2026).
+    const el = document.activeElement;
+    const typing = el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA") && !/^(radio|checkbox|button|submit)$/.test(el.type);
+    const maxPan = vv ? Math.max(0, window.innerHeight - vv.height) : 0;
+    const dy = vv && typing ? Math.min(Math.max(0, vv.offsetTop), maxPan) : 0;
     bar.style.transform = dy > 0 ? "translateY(" + dy + "px)" : "";
   }
   if (window.visualViewport) {
@@ -58,6 +64,7 @@ const jsPsych = initJsPsych({
   window.addEventListener("scroll", place, { passive: true });
   window.addEventListener("resize", place);
   document.addEventListener("focusin", function () { setTimeout(place, 50); setTimeout(place, 400); });
+  document.addEventListener("focusout", function () { setTimeout(place, 50); setTimeout(place, 400); });
   window.hzPlaceBar = place;
 })();
 

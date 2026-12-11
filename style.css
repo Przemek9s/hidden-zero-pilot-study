@@ -68,3 +68,5 @@ body { min-height: 100vh; }
 #jspsych-progressbar-container { position: fixed; top: 0; left: 0; right: 0; width: auto; will-change: transform; }
 /* when the browser scrolls a focused field into view, leave room for the bar above it */
 html { scroll-padding-top: 72px; }
+/* no rubber-band overscroll (iOS 16+): the page does not stretch when pulled too far */
+html, body { overscroll-behavior: none; }
