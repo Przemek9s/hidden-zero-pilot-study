@@ -94,7 +94,7 @@ inna
 wolę nie podawać
 
 ## pytanie_uwagi
-**Komentarze do badania (nieobowiązkowe):**
+**Komentarz do badania (nieobowiązkowe):**
 
 ## komunikat_wpisz
 Wpisz odpowiedź.
